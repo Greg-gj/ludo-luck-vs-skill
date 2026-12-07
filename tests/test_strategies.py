@@ -2,7 +2,7 @@
 import random
 
 from src.ludo_engine import new_game
-from src.strategies import choose_random_move
+from src.strategies import choose_random_move, choose_aggressive_move, _count_attack_rolls, choose_defensive_move, _token_capture_risk
 
 
 def test_random_strategy_returns_none_when_no_moves():
@@ -61,3 +61,165 @@ def test_random_strategy_is_reproducible():
     ]
 
     assert results1 == results2
+
+def test_aggressive_strategy_returns_none_when_no_moves():
+    game = new_game()
+    game.tokens[0] = [56, 56, 56, 56]
+
+    result = choose_aggressive_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    assert result is None
+
+
+def test_aggressive_strategy_prefers_capture():
+    game = new_game()
+    game.tokens[0] = [0, 56, 56, 56]
+    game.tokens[1] = [29, -1, -1, -1]
+
+    result = choose_aggressive_move(
+        game, 0, 3, random.Random(42)
+    )
+
+    assert result == 0
+
+def test_aggressive_strategy_targets_most_advanced_opponent():
+    game = new_game()
+    game.tokens[0] = [0, 11, 56, 56]
+    game.tokens[1] = [29, 40, -1, -1]
+
+    result = choose_aggressive_move(
+        game, 0, 3, random.Random(42)
+    )
+
+    # Token 0 captures the opponent at relative position 29.
+    # Token 1 captures the opponent at relative position 40.
+    # The strategy should target the more advanced opponent.
+    assert result == 1
+
+def test_aggressive_strategy_prefers_attacking_opportunity():
+    game = new_game()
+    game.tokens[0] = [8, 56, 56, 56]
+    game.tokens[1] = [39, -1, -1, -1]
+
+    result = choose_aggressive_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    assert result == 0
+
+
+def test_attack_range_ignores_opponent_on_safe_square():
+    game = new_game()
+    game.tokens[0] = [8, 56, 56, 56]
+    game.tokens[1] = [39, -1, -1, -1]
+
+    # P1 would land on global square 10.
+    # The opponent is on global square 13, which is safe.
+    result = _count_attack_rolls(game, 0, 10)
+
+    assert result == 0
+
+
+def test_aggressive_strategy_prefers_releasing_token_when_no_attack():
+    game = new_game()
+    game.tokens[0] = [0, -1, 56, 56]
+    game.tokens[1] = [-1, -1, -1, -1]
+
+    result = choose_aggressive_move(
+        game, 0, 6, random.Random(42)
+    )
+
+    assert result == 1
+
+
+def test_defensive_strategy_returns_none_when_no_moves():
+    game = new_game()
+    game.tokens[0] = [56, 56, 56, 56]
+
+    result = choose_defensive_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    assert result is None
+
+
+def test_defensive_strategy_prioritizes_finishing():
+    game = new_game()
+    game.tokens[0] = [56, 0, 10, 20]
+
+    result = choose_defensive_move(
+        game, 0, 1, random.Random(42)
+    )
+
+    assert result == 0
+
+
+def test_defensive_strategy_escapes_immediate_danger():
+    game = new_game()
+    game.tokens[0] = [1, 20, 56, 56]
+    game.tokens[1] = [24, -1, -1, -1]
+
+    result = choose_defensive_move(
+        game, 0, 6, random.Random(42)
+    )
+
+    assert result == 0
+
+
+def test_defensive_strategy_prefers_safe_square():
+    game = new_game()
+    game.tokens[0] = [6, 20, 56, 56]
+    game.tokens[1] = [-1, -1, -1, -1]
+
+    result = choose_defensive_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    # Token 0 lands on global safe square 8.
+    assert result == 0
+
+def test_defensive_strategy_avoids_dangerous_move():
+    game = new_game()
+    game.tokens[0] = [2, 10, 56, 56]
+    game.tokens[1] = [29, -1, -1, -1]
+
+    result = choose_defensive_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    # Opponent is on global square 3.
+    # Token 0 moves to global square 4, which is threatened.
+    # Token 1 moves to global square 12, which is not threatened.
+    # Moving token 1 produces lower total capture risk.
+    assert result == 1
+
+def test_capture_risk_counts_distinct_dice_outcomes():
+    game = new_game()
+    game.tokens[1] = [24, 25, -1, -1]
+
+    # P1 token at relative position 1 is threatened by:
+    # - opponent roll 3 from global square 50
+    # - opponent roll 2 from global square 51
+    risk = _token_capture_risk(game, 0, 1)
+
+    assert risk == 2
+
+
+def test_capture_risk_is_zero_on_safe_square():
+    game = new_game()
+    game.tokens[1] = [24, 25, -1, -1]
+
+    risk = _token_capture_risk(game, 0, 8)
+
+    assert risk == 0
+
+
+def test_capture_risk_is_zero_in_home_stretch():
+    game = new_game()
+    game.tokens[1] = [24, 25, -1, -1]
+
+    risk = _token_capture_risk(game, 0, 54)
+
+    assert risk == 0

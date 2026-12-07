@@ -2,7 +2,7 @@
 import random
 
 from src.ludo_engine import new_game
-from src.strategies import choose_random_move, choose_aggressive_move, _count_attack_rolls, choose_defensive_move, _token_capture_risk, choose_racing_move
+from src.strategies import choose_random_move, choose_aggressive_move, _count_attack_rolls, choose_defensive_move, _token_capture_risk, choose_racing_move, choose_balanced_move
 
 
 def test_random_strategy_returns_none_when_no_moves():
@@ -296,6 +296,122 @@ def test_racing_strategy_is_reproducible():
 
     results2 = [
         choose_racing_move(game, 0, 1, rng2)
+        for _ in range(100)
+    ]
+
+    assert results1 == results2
+
+
+def test_balanced_strategy_returns_none_when_no_moves():
+    game = new_game()
+    game.tokens[0] = [56, 56, 56, 56]
+
+    result = choose_balanced_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    assert result is None
+
+
+def test_balanced_strategy_prioritizes_finishing():
+    game = new_game()
+    game.tokens[0] = [56, 0, 10, 20]
+    game.tokens[1] = [29, -1, -1, -1]
+
+    result = choose_balanced_move(
+        game, 0, 1, random.Random(42)
+    )
+
+    assert result == 0
+
+
+def test_balanced_strategy_prioritizes_capture():
+    game = new_game()
+    game.tokens[0] = [0, 10, 56, 56]
+    game.tokens[1] = [29, -1, -1, -1]
+
+    result = choose_balanced_move(
+        game, 0, 3, random.Random(42)
+    )
+
+    assert result == 0
+
+
+
+def test_balanced_strategy_escapes_danger():
+    game = new_game()
+    game.tokens[0] = [4, 10, 56, 56]
+    game.tokens[1] = [29, -1, -1, -1]
+
+    result = choose_balanced_move(
+        game, 0, 6, random.Random(42)
+    )
+
+    # Opponent is at global square 3.
+    #
+    # Token 0:
+    # Current square 4: opponent can capture with roll 1.
+    # Destination square 10: opponent is now 7 squares behind.
+    #
+    # Token 1:
+    # Moves from square 10 to square 16.
+    # It has no immediate capture risk before or after.
+    #
+    # Token 0 genuinely reduces its capture risk.
+    assert result == 0
+
+
+def test_balanced_strategy_prefers_safe_square():
+    game = new_game()
+    game.tokens[0] = [6, 20, 56, 56]
+    game.tokens[1] = [-1, -1, -1, -1]
+
+    result = choose_balanced_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    assert result == 0
+
+
+def test_balanced_strategy_releases_token_when_no_higher_priority_applies():
+    game = new_game()
+    game.tokens[0] = [-1, 10, 20, 56]
+    game.tokens[1] = [-1, -1, -1, -1]
+
+    result = choose_balanced_move(
+        game, 0, 6, random.Random(42)
+    )
+
+    assert result == 0
+
+
+def test_balanced_strategy_advances_most_progressed_token():
+    game = new_game()
+    game.tokens[0] = [10, 30, 20, 56]
+    game.tokens[1] = [-1, -1, -1, -1]
+
+    result = choose_balanced_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    assert result == 1
+
+
+def test_balanced_strategy_is_reproducible():
+    game = new_game()
+    game.tokens[0] = [10, 10, 20, 56]
+    game.tokens[1] = [-1, -1, -1, -1]
+
+    rng1 = random.Random(123)
+    rng2 = random.Random(123)
+
+    results1 = [
+        choose_balanced_move(game, 0, 2, rng1)
+        for _ in range(100)
+    ]
+
+    results2 = [
+        choose_balanced_move(game, 0, 2, rng2)
         for _ in range(100)
     ]
 

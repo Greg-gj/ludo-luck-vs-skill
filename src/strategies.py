@@ -324,3 +324,116 @@ def choose_racing_move(game, player, dice_roll, rng):
 
     return None
 
+def choose_balanced_move(game, player, dice_roll, rng):
+    """Choose a legal move using the Balanced strategy."""
+    moves = legal_moves(game, player, dice_roll)
+
+    if not moves:
+        return None
+
+    # Priority 1: Finish a token.
+    finishing_moves = [
+        token_index
+        for token_index, destination in moves
+        if destination == 57
+    ]
+
+    if finishing_moves:
+        return rng.choice(finishing_moves)
+
+    # Priority 2: Capture an opponent.
+    capture_moves = []
+
+    for token_index, destination in moves:
+        captured_positions = _captured_opponent_positions(
+            game, player, destination
+        )
+
+        if captured_positions:
+            most_advanced_target = max(captured_positions)
+            capture_moves.append(
+                (token_index, most_advanced_target)
+            )
+
+    if capture_moves:
+        best_target = max(
+            target for _, target in capture_moves
+        )
+
+        best_moves = [
+            token_index
+            for token_index, target in capture_moves
+            if target == best_target
+        ]
+
+        return rng.choice(best_moves)
+
+    # Priority 3: Escape immediate danger.
+    escape_options = []
+
+    for token_index, destination in moves:
+        old_position = game.tokens[player][token_index]
+
+        old_risk = _token_capture_risk(
+            game, player, old_position
+        )
+
+        new_risk = _token_capture_risk(
+            game, player, destination
+        )
+
+        reduction = old_risk - new_risk
+
+        if reduction > 0:
+            escape_options.append((token_index, reduction))
+
+    if escape_options:
+        greatest_reduction = max(
+            reduction for _, reduction in escape_options
+        )
+
+        best_moves = [
+            token_index
+            for token_index, reduction in escape_options
+            if reduction == greatest_reduction
+        ]
+
+        return rng.choice(best_moves)
+
+    # Priority 4: Move to a safe square.
+    safe_moves = [
+        token_index
+        for token_index, destination in moves
+        if (
+            0 <= destination <= 51
+            and global_position(player, destination) in SAFE_SQUARES
+        )
+    ]
+
+    if safe_moves:
+        return rng.choice(safe_moves)
+
+    # Priority 5: Release a token from base.
+    release_moves = [
+        token_index
+        for token_index, destination in moves
+        if game.tokens[player][token_index] == -1
+    ]
+
+    if release_moves:
+        return rng.choice(release_moves)
+
+    # Priority 6: Advance the token closest to finishing.
+    furthest_progress = max(
+        game.tokens[player][token_index]
+        for token_index, _ in moves
+    )
+
+    best_moves = [
+        token_index
+        for token_index, destination in moves
+        if game.tokens[player][token_index] == furthest_progress
+    ]
+
+    return rng.choice(best_moves)
+

@@ -142,7 +142,18 @@ Tests verified:
 
 ### 4.5 Balanced Strategy
 
-Implementation and testing pending.
+Tests verified:
+- Returns no move when no legal move exists.
+- Prioritizes finishing a token.
+- Prioritizes capturing an opponent.
+- Targets the most advanced opponent when multiple captures are available.
+- Recognizes opportunities to escape immediate danger.
+- Prioritizes moving onto safe squares.
+- Releases a token when no higher-priority action is available.
+- Advances the most progressed eligible token when no higher-priority action applies.
+- Produces reproducible choices with identical random seeds.
+
+**Result:** All tests passed.
 
 ## 5. Simulation Validation
 

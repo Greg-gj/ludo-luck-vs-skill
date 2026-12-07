@@ -272,3 +272,55 @@ def choose_defensive_move(game, player, dice_roll, rng):
 
     # Priority 6: Advance an existing token.
     return rng.choice(best_moves)
+
+
+def choose_racing_move(game, player, dice_roll, rng):
+    """Choose a legal move using the Racing strategy."""
+    moves = legal_moves(game, player, dice_roll)
+
+    if not moves:
+        return None
+
+    # Priority 1: Finish a token whenever possible.
+    finishing_moves = [
+        token_index
+        for token_index, destination in moves
+        if destination == 57
+    ]
+
+    if finishing_moves:
+        return rng.choice(finishing_moves)
+
+    # Priority 2: Advance the existing token closest to finishing.
+    existing_token_moves = [
+        (token_index, game.tokens[player][token_index])
+        for token_index, destination in moves
+        if game.tokens[player][token_index] >= 0
+    ]
+
+    if existing_token_moves:
+        furthest_progress = max(
+            position for _, position in existing_token_moves
+        )
+
+        best_moves = [
+            token_index
+            for token_index, position in existing_token_moves
+            if position == furthest_progress
+        ]
+
+        return rng.choice(best_moves)
+
+    # Priority 3: Release a token from base if no existing
+    # token can advance.
+    release_moves = [
+        token_index
+        for token_index, destination in moves
+        if game.tokens[player][token_index] == -1
+    ]
+
+    if release_moves:
+        return rng.choice(release_moves)
+
+    return None
+

@@ -2,7 +2,7 @@
 import random
 
 from src.ludo_engine import new_game
-from src.strategies import choose_random_move, choose_aggressive_move, _count_attack_rolls, choose_defensive_move, _token_capture_risk
+from src.strategies import choose_random_move, choose_aggressive_move, _count_attack_rolls, choose_defensive_move, _token_capture_risk, choose_racing_move
 
 
 def test_random_strategy_returns_none_when_no_moves():
@@ -223,3 +223,80 @@ def test_capture_risk_is_zero_in_home_stretch():
     risk = _token_capture_risk(game, 0, 54)
 
     assert risk == 0
+
+
+def test_racing_strategy_returns_none_when_no_moves():
+    game = new_game()
+    game.tokens[0] = [56, 56, 56, 56]
+
+    result = choose_racing_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    assert result is None
+
+
+def test_racing_strategy_prioritizes_finishing():
+    game = new_game()
+    game.tokens[0] = [56, 30, 20, 10]
+
+    result = choose_racing_move(
+        game, 0, 1, random.Random(42)
+    )
+
+    assert result == 0
+
+
+def test_racing_strategy_advances_most_progressed_token():
+    game = new_game()
+    game.tokens[0] = [10, 30, 20, 56]
+
+    result = choose_racing_move(
+        game, 0, 2, random.Random(42)
+    )
+
+    # Token 1 is furthest along among tokens that can move.
+    assert result == 1
+
+def test_racing_strategy_breaks_progress_ties_randomly():
+    game = new_game()
+    game.tokens[0] = [20, 20, 10, 57]
+
+    result = choose_racing_move(
+        game, 0, 1, random.Random(42)
+    )
+
+    # Tokens 0 and 1 are tied for greatest progress.
+    # Token 2 is behind, and token 3 is already finished.
+    assert result in {0, 1}
+
+
+def test_racing_strategy_releases_token_when_no_existing_token_can_move():
+    game = new_game()
+    game.tokens[0] = [56, -1, 56, 56]
+
+    result = choose_racing_move(
+        game, 0, 6, random.Random(42)
+    )
+
+    assert result == 1
+
+
+def test_racing_strategy_is_reproducible():
+    game = new_game()
+    game.tokens[0] = [20, 20, 10, 56]
+
+    rng1 = random.Random(123)
+    rng2 = random.Random(123)
+
+    results1 = [
+        choose_racing_move(game, 0, 1, rng1)
+        for _ in range(100)
+    ]
+
+    results2 = [
+        choose_racing_move(game, 0, 1, rng2)
+        for _ in range(100)
+    ]
+
+    assert results1 == results2

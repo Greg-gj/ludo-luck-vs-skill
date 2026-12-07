@@ -130,7 +130,15 @@ Tests verified:
 
 ### 4.4 Racing Strategy
 
-Implementation and testing pending.
+Tests verified:
+- Returns no move when no legal move exists.
+- Prioritizes finishing a token.
+- Advances the most progressed token that can legally move.
+- Breaks equal-progress ties randomly.
+- Releases a token when no existing token can advance.
+- Produces reproducible choices with identical random seeds.
+
+**Result:** All tests passed.
 
 ### 4.5 Balanced Strategy
 

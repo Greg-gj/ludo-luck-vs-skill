@@ -1,5 +1,6 @@
 import pytest
 
+import src.simulation as simulation
 from src.simulation import play_game
 from src.ludo_engine import PLAYER_1, PLAYER_2, FINISHED_POSITION
 
@@ -64,4 +65,76 @@ def test_maximum_roll_limit_stops_game():
             "Random",
             seed=42,
             max_dice_rolls=1,
+        )
+
+
+def test_player1_can_be_selected_as_starting_player(monkeypatch):
+    def fake_process_roll(game, current_player, dice_roll, selected_token_index):
+        game.winner = current_player
+        return False
+
+    monkeypatch.setattr(
+        simulation,
+        "process_roll",
+        fake_process_roll,
+    )
+
+    game = simulation.play_game(
+        "Random",
+        "Random",
+        seed=42,
+        starting_player=PLAYER_1,
+    )
+
+    assert game.winner == PLAYER_1
+
+
+def test_player2_can_be_selected_as_starting_player(monkeypatch):
+    def fake_process_roll(game, current_player, dice_roll, selected_token_index):
+        game.winner = current_player
+        return False
+
+    monkeypatch.setattr(
+        simulation,
+        "process_roll",
+        fake_process_roll,
+    )
+
+    game = simulation.play_game(
+        "Random",
+        "Random",
+        seed=42,
+        starting_player=PLAYER_2,
+    )
+
+    assert game.winner == PLAYER_2
+
+
+def test_default_starting_player_is_player1(monkeypatch):
+    def fake_process_roll(game, current_player, dice_roll, selected_token_index):
+        game.winner = current_player
+        return False
+
+    monkeypatch.setattr(
+        simulation,
+        "process_roll",
+        fake_process_roll,
+    )
+
+    game = simulation.play_game(
+        "Random",
+        "Random",
+        seed=42,
+    )
+
+    assert game.winner == PLAYER_1
+
+
+def test_invalid_starting_player_raises_error():
+    with pytest.raises(ValueError):
+        simulation.play_game(
+            "Random",
+            "Random",
+            seed=42,
+            starting_player=2,
         )

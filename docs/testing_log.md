@@ -190,6 +190,16 @@ A performance benchmark was conducted to measure the simulation speed across all
 
 **Result:** The simulation performance was considered sufficient for proceeding with larger Monte Carlo experiments using a single process. Multiprocessing was not considered necessary at this stage.
 
+### Starting Player Control
+
+Tests verified:
+- Player 1 can be selected as the starting player.
+- Player 2 can be selected as the starting player.
+- Player 1 remains the default starting player when no selection is provided.
+- Invalid starting-player values raise a ValueError.
+
+**Result:** All tests passed.
+
 ## 6. Experiment Validation
 
 Pending completion of the simulation engine.

@@ -58,11 +58,13 @@ def assign_strategies(player1_strategy: str, player2_strategy: str):
     }
 
 
+
 def play_game(
     player1_strategy: str,
     player2_strategy: str,
     seed: int,
     max_dice_rolls: int = 100000,
+    starting_player: int = PLAYER_1,
 ):
     """
     Simulate one complete Ludo game.
@@ -73,7 +75,13 @@ def play_game(
     if not isinstance(max_dice_rolls, int) or max_dice_rolls <= 0:
         raise ValueError("max_dice_rolls must be a positive integer")
 
+    if starting_player not in (PLAYER_1, PLAYER_2):
+        raise ValueError("starting_player must be PLAYER_1 or PLAYER_2")
+
     game, dice_rng, strategy_rng = create_simulation_setup(seed)
+
+    # Set which player starts the game.
+    game.current_player = starting_player
 
     strategies = assign_strategies(
         player1_strategy,
@@ -131,3 +139,4 @@ def play_game(
             end_turn(game)
 
     return game
+

@@ -155,17 +155,40 @@ Tests verified:
 
 **Result:** All tests passed.
 
-## 5. Simulation Validation
+### 5. Simulation Performance Benchmark
 
-Pending implementation of the simulation engine.
+A performance benchmark was conducted to measure the simulation speed across all ten unique matchups between the five strategies.
 
-Planned tests include:
-- Complete game execution.
-- Correct winner recording.
-- Starting-player balance.
-- Dice and strategy reproducibility.
-- Game statistics consistency.
-- Runtime and simulation-scale benchmarking.
+**Benchmark configuration:**
+- 5 strategies: Random, Aggressive, Defensive, Racing, and Balanced.
+- 10 unique strategy matchups.
+- 10,000 games per matchup.
+- 100,000 total simulated games.
+
+**Results:**
+
+| Matchup | Games per second | Execution time |
+|---|---:|---:|
+| Random vs Aggressive | 441.87 | 22.63 s |
+| Random vs Defensive | 441.19 | 22.67 s |
+| Random vs Racing | 797.69 | 12.54 s |
+| Random vs Balanced | 533.88 | 18.73 s |
+| Aggressive vs Defensive | 298.43 | 33.51 s |
+| Aggressive vs Racing | 474.23 | 21.09 s |
+| Aggressive vs Balanced | 310.48 | 32.21 s |
+| Defensive vs Racing | 473.30 | 21.13 s |
+| Defensive vs Balanced | 338.30 | 29.56 s |
+| Racing vs Balanced | 570.81 | 17.52 s |
+
+**Key observations:**
+- Fastest matchup: Random vs Racing (797.69 games/second).
+- Slowest matchup: Aggressive vs Defensive (298.43 games/second).
+- Matchups involving more computationally intensive strategies generally required more simulation time.
+- The benchmark completed all 100,000 games successfully.
+
+**Total execution time:** Approximately 231.59 seconds (3 minutes and 52 seconds).
+
+**Result:** The simulation performance was considered sufficient for proceeding with larger Monte Carlo experiments using a single process. Multiprocessing was not considered necessary at this stage.
 
 ## 6. Experiment Validation
 

@@ -1,18 +1,21 @@
 
 import sys
 import time
-
 from src.simulation import play_game
+from itertools import combinations
 
-
-MATCHUPS = [
-    ("Random", "Random"),
-    ("Aggressive", "Random"),
-    ("Defensive", "Random"),
-    ("Racing", "Random"),
-    ("Balanced", "Random"),
+STRATEGY_NAMES = [
+    "Random",
+    "Aggressive",
+    "Defensive",
+    "Racing",
+    "Balanced",
 ]
 
+MATCHUPS = list(combinations(STRATEGY_NAMES, 2))
+
+# print(MATCHUPS)
+# print("Total matchups:", len(MATCHUPS))
 
 def benchmark_matchup(
     player1_strategy: str,
@@ -88,7 +91,6 @@ def run_all_benchmarks(number_of_games: int = 10000):
             f"{result['games_per_second']:>8.2f} games/s "
             f"({result['seconds']:.2f}s)"
         )
-
 
 if __name__ == "__main__":
     run_all_benchmarks(10000)

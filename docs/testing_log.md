@@ -155,7 +155,32 @@ Tests verified:
 
 **Result:** All tests passed.
 
-### 5. Simulation Performance Benchmark
+## 5. Simulation Testing
+
+### 5.1 Full-Game Simulation
+
+Tests verified:
+- A complete game produces a valid winner.
+- The winner has finished all four tokens.
+- Total dice rolls match the sum of both players' roll statistics.
+- Capture statistics are consistent between players.
+- Identical seeds reproduce identical game results.
+- Invalid strategy names are rejected.
+- The maximum dice-roll safety limit prevents endless simulations.
+
+**Result:** All tests passed.
+
+### 5.2 Starting Player Control
+
+Tests verified:
+- Player 1 can be selected as the starting player.
+- Player 2 can be selected as the starting player.
+- Player 1 remains the default starting player when no selection is provided.
+- Invalid starting-player values raise a ValueError.
+
+**Result:** All tests passed.
+
+## 6. Simulation Performance Benchmark
 
 A performance benchmark was conducted to measure the simulation speed across all ten unique matchups between the five strategies.
 
@@ -190,28 +215,40 @@ A performance benchmark was conducted to measure the simulation speed across all
 
 **Result:** The simulation performance was considered sufficient for proceeding with larger Monte Carlo experiments using a single process. Multiprocessing was not considered necessary at this stage.
 
-### Starting Player Control
+## 7. Experiment Runner Testing
+
+The balanced experiment runner was tested using controlled fake games to verify its execution and data collection.
 
 Tests verified:
-- Player 1 can be selected as the starting player.
-- Player 2 can be selected as the starting player.
-- Player 1 remains the default starting player when no selection is provided.
-- Invalid starting-player values raise a ValueError.
+- Runs the requested number of games.
+- Balances all four combinations of strategy assignment and starting player.
+- Correctly attributes winners to their strategies.
+- Records game-level statistics.
+- Generates unique, reproducible game seeds.
+- Rejects unknown strategies.
+- Rejects identical strategies.
+- Rejects invalid game counts.
+- Rejects non-integer and Boolean seeds.
 
 **Result:** All tests passed.
 
-## 6. Experiment Validation
+## 8. Experiment Validation
 
-Pending completion of the simulation engine.
+The experiment runner has been implemented, but full experimental validation remains pending.
 
 Planned checks include:
-- Correct execution of all experiment matchups.
+- Correct execution of all ten strategy matchups.
 - Consistent sample sizes.
+- Balanced strategy assignments and starting-player conditions.
 - Independent random seeds.
 - Correct aggregation of game outcomes.
-- Verification of starting-player balance.
+- Correct calculation of win rates.
+- Verification of 95% Wilson confidence intervals.
+- Validation of saved experimental data.
 
-## 7. Known Limitations
+Large Monte Carlo experiments will begin only after these checks are completed.
+
+## 9. Known Limitations
 
 - Aggressive strategy uses a simplified next-roll capture-opportunity calculation.
 - Defensive strategy uses a simplified one-roll capture-risk calculation.
@@ -220,12 +257,12 @@ Planned checks include:
 
 Additional limitations will be documented as they are identified.
 
-## 8. Current Testing Summary
+## 10. Current Testing Summary
 
-The game engine and the Random, Aggressive and Defensive strategies have been implemented and tested.
+The game engine, all five strategies, full-game simulation, starting-player control, and balanced experiment runner have been implemented and tested.
 
-All tests reported during these development stages passed.
+All automated tests completed during these development stages passed.
 
-Racing, Balanced, full-game simulation, benchmarking and statistical validation remain to be completed.
+Statistical validation and the full Monte Carlo experiments remain pending.
 
 This log will be updated as development and experimentation progress.

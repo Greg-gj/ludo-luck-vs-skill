@@ -217,7 +217,7 @@ A performance benchmark was conducted to measure the simulation speed across all
 
 ## 7. Experiment Runner Testing
 
-The balanced experiment runner was tested using controlled fake games to verify its execution and data collection.
+The experiment runner was tested using controlled fake games to verify its execution and data collection.
 
 Tests verified:
 - Runs the requested number of games.
@@ -226,43 +226,188 @@ Tests verified:
 - Records game-level statistics.
 - Generates unique, reproducible game seeds.
 - Rejects unknown strategies.
-- Rejects identical strategies.
+- Allows identical strategies for self-play experiments.
 - Rejects invalid game counts.
 - Rejects non-integer and Boolean seeds.
+- Correctly attributes self-play results using player identities.
 
 **Result:** All tests passed.
 
-## 8. Experiment Validation
+## 8. Statistical Analysis Testing
 
-The experiment runner has been implemented, but full experimental validation remains pending.
+### 8.1 Win-Rate Calculation
 
-Planned checks include:
-- Correct execution of all ten strategy matchups.
-- Consistent sample sizes.
-- Balanced strategy assignments and starting-player conditions.
-- Independent random seeds.
-- Correct aggregation of game outcomes.
+Tests verified:
 - Correct calculation of win rates.
-- Verification of 95% Wilson confidence intervals.
-- Validation of saved experimental data.
+- Correct handling of zero wins.
+- Correct handling of all wins.
+- Rejection of invalid totals.
+- Rejection of negative wins.
+- Rejection of wins exceeding the total number of games.
+- Rejection of non-integer inputs.
 
-Large Monte Carlo experiments will begin only after these checks are completed.
+**Result:** All tests passed.
 
-## 9. Known Limitations
+### 8.2 Wilson Confidence Intervals
+
+Implemented Wilson score confidence intervals to quantify uncertainty in estimated win probabilities.
+
+Tests verified:
+- Correct calculation of the 95% Wilson interval.
+- The estimated win rate falls within the calculated interval.
+- Correct handling of zero wins.
+- Correct handling of all wins.
+- Rejection of invalid totals and win counts.
+- Rejection of invalid confidence levels.
+
+**Result:** All tests passed.
+
+### 8.3 Matchup Summary Statistics
+
+Implemented `summarise_matchup()` to calculate:
+- Total games.
+- Wins for each strategy.
+- Win rates.
+- 95% Wilson confidence intervals.
+
+Tests verified:
+- Correct aggregation of matchup results.
+- Correct attribution of wins using player identities.
+- Correct handling of identical strategies in self-play.
+- Rejection of empty results and invalid matchup data.
+
+**Result:** All tests passed.
+
+### 8.4 Integration Testing
+
+An integration test was implemented to pass actual results from `run_matchup()` into `summarise_matchup()`.
+
+The test verified:
+- Successful execution of a four-game self-play experiment.
+- Correct processing of actual experiment records.
+- Correct aggregation of wins.
+- Win rates summing to 100%.
+- Generation of Wilson confidence intervals.
+
+**Result:** All tests passed.
+
+## 9. Round-Robin Analysis Testing
+
+### 9.1 Round-Robin Summary Function
+
+Implemented `summarise_round_robin()` to aggregate the results of all ten unique matchups between the five strategies.
+
+The function calculates:
+- Overall games played by each strategy.
+- Overall wins and win rates.
+- 95% Wilson confidence intervals.
+- Opponent-specific games, wins and win rates.
+- Opponent-specific Wilson confidence intervals.
+
+Tests verified:
+- Correct aggregation of overall strategy statistics.
+- Correct calculation of opponent-specific statistics.
+- Correct generation of confidence intervals.
+- Rejection of missing matchups.
+- Rejection of duplicate matchups.
+
+**Result:** All 5 round-robin tests passed.
+
+### 9.2 End-to-End Round-Robin Pipeline Test
+
+The complete round-robin pipeline was executed using 100 games per matchup.
+
+**Configuration:**
+- Strategies: Random, Aggressive, Defensive, Racing, and Balanced.
+- Unique matchups: 10.
+- Games per matchup: 100.
+- Total games: 1,000.
+- Games per strategy: 400.
+- Starting-player assignments: Balanced.
+- Random seed: 42.
+
+**Preliminary results:**
+
+| Strategy | Wins | Win rate |
+|---|---:|---:|
+| Balanced | 292 | 73.00% |
+| Defensive | 229 | 57.25% |
+| Aggressive | 206 | 51.50% |
+| Racing | 145 | 36.25% |
+| Random | 128 | 32.00% |
+
+**Opponent-specific results:**
+
+| Strategy | Opponent | Wins | Win rate |
+|---|---|---:|---:|
+| Balanced | Aggressive | 67/100 | 67.00% |
+| Balanced | Defensive | 68/100 | 68.00% |
+| Balanced | Racing | 73/100 | 73.00% |
+| Balanced | Random | 84/100 | 84.00% |
+| Defensive | Aggressive | 62/100 | 62.00% |
+| Defensive | Racing | 63/100 | 63.00% |
+| Defensive | Random | 72/100 | 72.00% |
+| Aggressive | Racing | 63/100 | 63.00% |
+| Aggressive | Random | 72/100 | 72.00% |
+| Racing | Random | 44/100 | 44.00% |
+
+**Key observations:**
+- Balanced achieved the highest overall win rate in this exploratory run.
+- Balanced outperformed all four other strategies in their individual matchups.
+- Defensive outperformed Aggressive in their direct matchup.
+- Random performed better against Racing than against the other strategies.
+
+**Validation checks:**
+- All ten matchups completed.
+- Each strategy participated in four matchups.
+- Each strategy had 400 games in its overall summary.
+- Total wins across all strategies equalled 1,000.
+
+**Result:** The end-to-end round-robin pipeline executed successfully and produced consistent aggregate results.
+
+### 9.3 Interpretation and Limitations
+
+The 1,000-game run was conducted primarily to validate the complete simulation and analysis pipeline.
+
+The sample size is insufficient for making definitive conclusions about strategy superiority.
+
+The observed win rates are preliminary findings and will be investigated further using larger Monte Carlo experiments.
+
+## 10. Experiment Validation
+
+The experiment runner, statistical analysis functions, and round-robin pipeline have been implemented and tested.
+
+The preliminary end-to-end experiment was completed successfully.
+
+Remaining validation and experimental tasks include:
+- Implementing and verifying automatic JSON result persistence.
+- Running larger simulations across all ten matchups.
+- Verifying consistency of larger experimental datasets.
+- Examining starting-player advantage.
+- Investigating the relationship between dice luck and winning probability.
+- Defining and applying a strategy-ranking method.
+- Conducting final statistical analysis using 95% Wilson confidence intervals.
+
+Large-scale Monte Carlo experiments will begin after result persistence and the remaining validation steps are completed.
+
+## 11. Known Limitations
 
 - Aggressive strategy uses a simplified next-roll capture-opportunity calculation.
 - Defensive strategy uses a simplified one-roll capture-risk calculation.
 - Strategy decisions are heuristic rules and are not guaranteed to be optimal.
 - The effect of dice luck will be investigated separately during the experiments.
+- Preliminary round-robin results are based on a relatively small sample size and should not be treated as definitive evidence of strategy superiority.
 
 Additional limitations will be documented as they are identified.
 
-## 10. Current Testing Summary
+## 12. Current Testing Summary
 
-The game engine, all five strategies, full-game simulation, starting-player control, and balanced experiment runner have been implemented and tested.
+The game engine, all five strategies, full-game simulation, starting-player control, experiment runner, statistical analysis functions, and round-robin analysis have been implemented and tested.
+
+The end-to-end round-robin pipeline has also been validated using 1,000 simulated games.
 
 All automated tests completed during these development stages passed.
 
-Statistical validation and the full Monte Carlo experiments remain pending.
+Automatic result persistence, larger Monte Carlo experiments, dice-luck analysis, and final statistical conclusions remain pending.
 
 This log will be updated as development and experimentation progress.

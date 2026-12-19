@@ -64,6 +64,9 @@ def run_matchup(strategy_a, strategy_b, number_of_games, seed):
 
         stats_a = game.player_stats[strategy_a_player]
         stats_b = game.player_stats[strategy_b_player]
+        situational = getattr(game, "situational_stats", {PLAYER_1: {}, PLAYER_2: {}})
+        luck_a = situational.get(strategy_a_player, {})
+        luck_b = situational.get(strategy_b_player, {})
 
         result = {
             "game_id": game_index + 1,
@@ -90,6 +93,30 @@ def run_matchup(strategy_a, strategy_b, number_of_games, seed):
             "strategy_b_times_captured": stats_b["times_captured"],
             "strategy_a_tokens_finished": stats_a["tokens_finished"],
             "strategy_b_tokens_finished": stats_b["tokens_finished"],
+            # Raw dice luck: six counts and roll denominators are recorded above.
+            # Situational measures count rolls with at least one such opportunity.
+            **{
+                f"strategy_a_{key}": luck_a.get(key, 0)
+                for key in (
+                    "rolls_with_legal_moves", "legal_move_options",
+                    "capture_opportunities", "finish_opportunities",
+                    "safe_square_opportunities", "base_release_opportunities",
+                    "forfeited_third_sixes", "capture_opportunities_taken",
+                    "finish_opportunities_taken", "safe_square_moves_taken",
+                    "base_releases_taken",
+                )
+            },
+            **{
+                f"strategy_b_{key}": luck_b.get(key, 0)
+                for key in (
+                    "rolls_with_legal_moves", "legal_move_options",
+                    "capture_opportunities", "finish_opportunities",
+                    "safe_square_opportunities", "base_release_opportunities",
+                    "forfeited_third_sixes", "capture_opportunities_taken",
+                    "finish_opportunities_taken", "safe_square_moves_taken",
+                    "base_releases_taken",
+                )
+            },
         }
 
         results.append(result)

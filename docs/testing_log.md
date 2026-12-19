@@ -377,18 +377,32 @@ The observed win rates are preliminary findings and will be investigated further
 
 The experiment runner, statistical analysis functions, and round-robin pipeline have been implemented and tested.
 
-The preliminary end-to-end experiment was completed successfully.
+The preliminary round-robin experiment was completed successfully using 1,000 games.
 
-Remaining validation and experimental tasks include:
-- Implementing and verifying automatic JSON result persistence.
-- Running larger simulations across all ten matchups.
-- Verifying consistency of larger experimental datasets.
-- Examining starting-player advantage.
-- Investigating the relationship between dice luck and winning probability.
-- Defining and applying a strategy-ranking method.
-- Conducting final statistical analysis using 95% Wilson confidence intervals.
+Experiment 3 has also been implemented to measure raw dice frequency and situational dice opportunities separately.
 
-Large-scale Monte Carlo experiments will begin after result persistence and the remaining validation steps are completed.
+The dice-luck measurement system records:
+- Total dice rolls and sixes for each player.
+- Normalised six frequency.
+- Available capture, finishing, safe-square, and base-release opportunities.
+- Opportunities actually selected by each strategy.
+- Forfeited third consecutive sixes.
+
+A pilot Experiment 3 run completed 1,000 games per matchup for Balanced vs Random and Balanced vs Balanced.
+
+The pilot data was automatically saved in JSON format.
+
+The strategy-ranking methodology has been defined:
+- Each strategy participates in 400 games across the four other strategies.
+- Strategies are ranked by overall win rate.
+- 95% Wilson confidence intervals are reported.
+- Opponent-specific win rates are used to investigate strategy dependency.
+
+Remaining experimental tasks include:
+- Running larger final Monte Carlo experiments.
+- Analysing the relationship between dice luck and winning probability.
+- Comparing strategy performance under different dice-luck conditions.
+- Producing final statistical conclusions.
 
 ## 11. Known Limitations
 
@@ -408,6 +422,81 @@ The end-to-end round-robin pipeline has also been validated using 1,000 simulate
 
 All automated tests completed during these development stages passed.
 
-Automatic result persistence, larger Monte Carlo experiments, dice-luck analysis, and final statistical conclusions remain pending.
+Automatic result persistence and dice-luck measurement implementation have been completed and tested.
+
+Larger Monte Carlo experiments, final dice-luck analysis, and final statistical conclusions remain pending.
+
+The complete automated test suite currently contains 139 passing tests.
 
 This log will be updated as development and experimentation progress.
+
+## 13. Dice-Luck Measurement Testing
+
+Experiment 3 records raw dice frequency and situational opportunities separately.
+
+Situational opportunities are counted from the board state before the strategy selects its move. An opportunity is counted at most once per roll, even when several token moves of that type are available. The number of individual legal token moves is recorded separately.
+
+### 13.1 Raw Dice Luck
+
+The existing per-player roll and six counters are retained.
+
+Raw six frequency is calculated as:
+
+Number of sixes / Total dice rolls.
+
+This allows comparison between players with different numbers of dice rolls.
+
+### 13.2 Situational Dice Luck
+
+The simulator records, per player:
+- Rolls with at least one legal move.
+- Total individual legal token move options across rolls.
+- Rolls with at least one available capture.
+- Rolls with at least one move that finishes a token.
+- Rolls with at least one move to a safe square.
+- Rolls with at least one available base release.
+- Forfeited third consecutive sixes.
+- Whether an available capture, finish, safe-square move, or base release was selected.
+
+### 13.3 Automated Tests
+
+Tests verify:
+- Detection of capture, finish, safe-square, and base-release opportunities.
+- Recording of selected opportunities.
+- Counting of legal move options.
+- Separate handling of forfeited third sixes.
+- Reproducibility.
+- Aggregation using total dice rolls as the denominator.
+- Export of situational fields by the experiment runner.
+
+**Result:** All dice-luck measurement and analysis tests passed.
+
+### 13.4 Smoke Test
+
+The dedicated dice-luck runner was executed with four games per matchup (eight games total).
+
+This verified both matchups, summary generation, and automatic JSON output.
+
+The temporary smoke-test output was removed after confirming that the file was written successfully.
+
+This was a pipeline check, not a research result.
+
+### 13.5 Exploratory Pilot Run
+
+A pilot run completed 1,000 games for each of the two Experiment 3 matchups (2,000 games total).
+
+The generated pilot JSON file is saved automatically in the results/ directory with a timestamped filename.
+
+Preliminary descriptive observations:
+- Balanced won 846 of 1,000 games against Random (84.6%).
+- In Balanced vs Balanced, the strategy assigned to side A won 505 of 1,000 games (50.5%).
+- Raw six frequencies were close to one-sixth for both sides in both matchups.
+- In games where Balanced had a lower six frequency against Random, it won 388 of 505 games (76.8%).
+
+These are pilot observations only, not final research conclusions.
+
+## 14. Full Automated Test Suite
+
+After implementing Experiment 3 measurements and analysis helpers, the complete project test suite was executed.
+
+**Result: 139 tests passed.**

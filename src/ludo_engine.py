@@ -104,6 +104,27 @@ class GameState:
         }
     )
 
+    # Situational dice-luck measurements. Opportunity counters count rolls
+    # on which at least one move of that type was available.
+    situational_stats: dict = field(
+        default_factory=lambda: {
+            player: {
+                "rolls_with_legal_moves": 0,
+                "legal_move_options": 0,
+                "capture_opportunities": 0,
+                "finish_opportunities": 0,
+                "safe_square_opportunities": 0,
+                "base_release_opportunities": 0,
+                "forfeited_third_sixes": 0,
+                "capture_opportunities_taken": 0,
+                "finish_opportunities_taken": 0,
+                "safe_square_moves_taken": 0,
+                "base_releases_taken": 0,
+            }
+            for player in PLAYERS
+        }
+    )
+
 def record_dice_roll(game: GameState, player: int, dice_roll: int) -> bool:
     """Record a dice roll.
 

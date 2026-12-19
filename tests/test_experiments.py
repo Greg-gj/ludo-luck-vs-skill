@@ -344,3 +344,45 @@ def test_run_matchup_attributes_self_play_stats_by_player(monkeypatch):
     # Third condition: Strategy A is Player 2.
     assert results[2]["strategy_a_rolls"] == 19
     assert results[2]["strategy_b_rolls"] == 11
+
+
+def test_matchup_records_situational_luck_fields(monkeypatch):
+    def fake_play_game(**kwargs):
+        game = make_fake_game(PLAYER_1)
+        game.situational_stats = {
+            PLAYER_1: {
+                "rolls_with_legal_moves": 8,
+                "legal_move_options": 12,
+                "capture_opportunities": 2,
+                "finish_opportunities": 1,
+                "safe_square_opportunities": 3,
+                "base_release_opportunities": 1,
+                "forfeited_third_sixes": 0,
+                "capture_opportunities_taken": 1,
+                "finish_opportunities_taken": 1,
+                "safe_square_moves_taken": 2,
+                "base_releases_taken": 1,
+            },
+            PLAYER_2: {
+                "rolls_with_legal_moves": 9,
+                "legal_move_options": 14,
+                "capture_opportunities": 3,
+                "finish_opportunities": 0,
+                "safe_square_opportunities": 2,
+                "base_release_opportunities": 2,
+                "forfeited_third_sixes": 1,
+                "capture_opportunities_taken": 2,
+                "finish_opportunities_taken": 0,
+                "safe_square_moves_taken": 1,
+                "base_releases_taken": 1,
+            },
+        }
+        return game
+
+    monkeypatch.setattr(experiments, "play_game", fake_play_game)
+    result = experiments.run_matchup("Random", "Balanced", 4, 42)[0]
+
+    assert result["strategy_a_capture_opportunities"] == 2
+    assert result["strategy_a_capture_opportunities_taken"] == 1
+    assert result["strategy_b_forfeited_third_sixes"] == 1
+    assert result["strategy_b_legal_move_options"] == 14

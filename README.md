@@ -50,7 +50,14 @@ The objective is to compare win rates, examine Aggressive vs Defensive play, and
 
 ### Experiment 3: Measuring the Influence of Luck
 
-Investigate how dice outcomes influence game results and whether Balanced decision-making can compensate for unfavourable dice luck.
+The dice-luck experiment records two families of measures separately:
+
+- **Raw dice luck:** each player's number of sixes divided by their total dice rolls.
+- **Situational dice luck:** the frequency of rolls offering at least one legal move, capture, finish, safe-square move, or base release, plus the average number of legal token moves available per roll.
+
+The simulator also records which available opportunities were selected and how many third consecutive sixes were forfeited. Opportunity availability is measured from the board state before the strategy selects a move. These indicators are not combined into a weighted luck score.
+
+The dedicated runner compares Balanced vs Random and Balanced vs Balanced, with balanced player-seat and starting-player assignments. It examines win rates in games where one side had a lower value for each luck indicator. These comparisons are descriptive associations, not proof that a particular dice outcome caused a win or loss.
 
 ## Methodology
 
@@ -81,22 +88,22 @@ Investigate how dice outcomes influence game results and whether Balanced decisi
 ## Project Status
 
 **Completed:**
-- Ludo game engine and rule implementation.
+- Ludo game engine and finalized rule implementation.
 - Five strategy implementations.
-- Full-game simulation.
-- Starting-player balancing.
+- Full-game simulation and starting-player balancing.
 - Simulation performance benchmarking.
-- Experiment runner and automated tests.
+- Round-robin experiment runner and statistical analysis.
+- Raw and situational dice-luck data collection.
+- Automated tests for the engine, strategies, experiments, and luck measurements.
 
 **In progress:**
-- Statistical analysis functions.
-- Experiment validation and final experimental design.
+- Larger Monte Carlo experiment runs.
+- Analysis and interpretation of final results.
 
 **Upcoming:**
-- Run the Monte Carlo experiments.
-- Analyse and interpret results.
-- Prepare the final project presentation and submission.
+- Finalize the results and conclusions.
+- Prepare the final project presentation and submission materials.
 
 ## Results
 
-Experiment results and conclusions will be added after the simulations have been completed.
+An exploratory dice-luck pilot has been completed with 1,000 games per matchup for Balanced vs Random and Balanced vs Balanced. The pilot output is saved in `results/`. These preliminary observations are not final conclusions; larger runs and the remaining experiments are still required.

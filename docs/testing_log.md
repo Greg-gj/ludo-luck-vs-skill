@@ -180,6 +180,22 @@ Tests verified:
 
 **Result:** All tests passed.
 
+### 5.3 ### Random Number Generator Separation
+
+**Change made:** Updated `create_simulation_setup()` in `src/simulation.py` to use separate deterministic seed inputs for dice and strategy randomness.
+
+- Dice RNG: `random.Random(seed)`
+- Strategy RNG: `random.Random(f"strategy:{seed}")`
+
+**Reason:** Previously, the strategy RNG for one game could use the same initial seed as the dice RNG for the next game because consecutive games use consecutive seeds. Separate seed inputs avoid this exact overlap.
+
+**Validation:**
+- Full test suite executed using `python -m pytest -v`.
+- All tests passed.
+- Same-seed reproducibility tests passed.
+
+**Conclusion:** Dice and strategy randomness now use separate deterministic seed inputs while preserving reproducibility.
+
 ## 6. Simulation Performance Benchmark
 
 A performance benchmark was conducted to measure the simulation speed across all ten unique matchups between the five strategies.

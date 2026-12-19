@@ -65,7 +65,7 @@ STRATEGIES = [
 ]
 
 
-def run_round_robin(number_of_games=100, seed=42):
+def run_round_robin(number_of_games=100, seed=42, run_type="exploratory"):
     all_results = []
 
     matchups = list(itertools.combinations(STRATEGIES, 2))
@@ -99,7 +99,7 @@ def run_round_robin(number_of_games=100, seed=42):
     summary=summary,
     number_of_games=number_of_games,
     seed=seed,
-    run_type="exploratory",
+    run_type=run_type,
     )
 
     print("\nROUND-ROBIN RESULTS")

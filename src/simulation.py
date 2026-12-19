@@ -24,17 +24,9 @@ STRATEGIES = {
 }
 
 def create_simulation_setup(seed: int):
-    """
-    Create a new game and separate random number generators.
-
-    The same seed produces the same initial random setup.
-    """
-
     game = new_game()
-
     dice_rng = random.Random(seed)
-    strategy_rng = random.Random(seed + 1)
-
+    strategy_rng = random.Random(f"strategy:{seed}")
     return game, dice_rng, strategy_rng
 
 def assign_strategies(player1_strategy: str, player2_strategy: str):

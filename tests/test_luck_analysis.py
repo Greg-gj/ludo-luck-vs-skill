@@ -43,6 +43,10 @@ def test_luck_summary_uses_total_rolls_as_denominator():
     assert a["total_sixes"] == 5
     assert a["six_frequency"] == pytest.approx(5 / 40)
     assert a["capture_opportunities_per_roll"] == pytest.approx(11 / 40)
+    capture_comparison = summary["lower_luck_rate_outcome_comparisons"][
+    "capture_opportunities"]
+    assert capture_comparison["strategy_b_lower_games"] == 1
+    assert capture_comparison["equal_rate_games"] == 1
 
 
 def test_summary_reports_win_rate_when_strategy_has_lower_six_frequency():

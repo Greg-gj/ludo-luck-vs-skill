@@ -117,3 +117,38 @@ def test_full_game_records_situational_metrics_and_is_reproducible():
         assert stats["finish_opportunities_taken"] <= stats["finish_opportunities"]
         assert stats["safe_square_moves_taken"] <= stats["safe_square_opportunities"]
         assert stats["base_releases_taken"] <= stats["base_release_opportunities"]
+
+def test_multiple_capture_moves_count_as_one_opportunity():
+    game = new_game()
+    game.tokens[PLAYER_1] = [4, 10, -1, -1]
+    game.tokens[PLAYER_2] = [31, 37, -1, -1]
+
+    moves = legal_moves(game, PLAYER_1, 1)
+
+    opportunities = _record_roll_opportunities(
+        game, PLAYER_1, moves
+    )
+
+    stats = game.situational_stats[PLAYER_1]
+
+    assert opportunities["capture"] is True
+    assert stats["capture_opportunities"] == 1
+    assert stats["legal_move_options"] == 2
+
+def test_base_release_onto_safe_square_counts_as_both():
+    game = new_game()
+    moves = legal_moves(game, PLAYER_1, 6)
+
+    opportunities = _record_roll_opportunities(
+        game, PLAYER_1, moves
+    )
+    _record_selected_opportunity(game, PLAYER_1, moves, 0)
+
+    stats = game.situational_stats[PLAYER_1]
+
+    assert opportunities["base_release"] is True
+    assert opportunities["safe_square"] is True
+    assert stats["base_release_opportunities"] == 1
+    assert stats["safe_square_opportunities"] == 1
+    assert stats["base_releases_taken"] == 1
+    assert stats["safe_square_moves_taken"] == 1
